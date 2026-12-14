@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiment harness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- Langfuse design tokens: colours, type scale and the dd- component classes. -->
+<link rel="stylesheet" href="/tokens.css">
+<script>
+  // The tokens switch on a .dark class; follow the system setting.
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const applyTheme = () => document.documentElement.classList.toggle("dark", dark.matches);
+  applyTheme(); dark.addEventListener("change", applyTheme);
+</script>
+<style>
+  /* Page layout only. Every colour, font and radius comes from tokens.css. */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); color: var(--foreground);
+         font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.55; }
+  main { max-width: 1040px; margin: 0 auto; padding: 40px 24px 72px; }
+  header { margin-bottom: 28px; }
+  header .dd-h1 { margin: 6px 0 8px; line-height: 1.1; }
+  header .dd-lead { margin: 0; max-width: 60ch; }
+  p { margin: 0 0 12px; max-width: 78ch; }
+  .note { color: var(--muted-foreground); }
+  a { color: var(--link); }
+  a:focus-visible, select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .dd-tabs { border-bottom: 1px solid var(--hairline); margin-bottom: 24px; }
+  section[hidden] { display: none; }
+  .stack > * + * { margin-top: 16px; }
+  h2 { font-family: var(--font-display); font-weight: 600; font-size: var(--text-h3); margin: 32px 0 8px; }
+  .dd-card > .dd-eyebrow { display: block; margin-bottom: 10px; }
+
+  .controls { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; }
+  .field label { display: block; margin-bottom: 6px; }
+  select { font: inherit; padding: 0.5rem 0.75rem; border-radius: var(--radius);
+           border: 1px solid var(--input); background: var(--card); color: var(--foreground); }
+  .dd-btn:disabled { opacity: 0.55; cursor: default; }
+  .dataset { margin-left: auto; font-family: var(--font-mono); font-size: var(--text-meta); color: var(--muted-foreground); }
+
+  .run-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .run-title { display: flex; align-items: center; gap: 8px; }
+  .run-title b { font-family: var(--font-display); font-size: var(--text-h3); font-weight: 600; margin-right: 4px; }
+  .when { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--muted-foreground); }
+  .run-link { display: inline-block; margin-top: 14px; }
+  .error { color: var(--destructive-text); margin: 0; }
+  details summary { cursor: pointer; color: var(--muted-foreground); margin-top: 12px; }
+  details .dd-table { margin-top: 8px; }
+  .dd-table td { vertical-align: top; }
+  .dd-table + p { margin-top: 16px; }
+  .dd-table th.num { text-align: right; }
+  .dd-table td.num { color: var(--foreground); font-variant-numeric: tabular-nums; }
+  .dd-table td code { white-space: nowrap; }
+
+  pre { background: var(--muted); border: 1px solid var(--hairline); border-radius: var(--radius);
+        padding: 14px 16px; overflow-x: auto; margin: 8px 0 16px;
+        font-family: var(--font-mono); font-size: var(--text-meta); line-height: 1.6; }
+  code { font-family: var(--font-mono); font-size: 0.92em; }
+  :not(pre) > code { background: var(--muted); padding: 0.1em 0.35em; border-radius: calc(var(--radius) - 3px); }
+  ol.flow { padding-left: 20px; margin: 0 0 12px; max-width: 78ch; } ol.flow li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="dd-eyebrow">Langfuse · Experiments via SDK</span>
+    <h1 class="dd-h1">Experiment harness</h1>
+    <p class="dd-lead">An external harness that runs an AI application over a Langfuse dataset with the SDK experiment runner, so a change is validated before it ships.</p>
+  </header>
+
+  <nav class="dd-tabs" role="tablist">
+    <button class="dd-tab" role="tab" data-tab="run" aria-selected="true" aria-current="true">Run experiment</button>
+    <button class="dd-tab" role="tab" data-tab="how" aria-selected="false">How it works</button>
+    <button class="dd-tab" role="tab" data-tab="sdk" aria-selected="false">SDK experiment runner</button>
+    <button class="dd-tab" role="tab" data-tab="ci" aria-selected="false">CI/CD</button>
+  </nav>
+
+  <!-- ───────────── Run ───────────── -->
+  <section id="tab-run" class="stack">
+    <div class="dd-card controls">
+      <div class="field">
+        <label class="dd-eyebrow" for="version">Application version</label>
+        <select id="version">
+          <option value="v1">v1: baseline</option>
+          <option value="v2">v2: candidate change</option>
+        </select>
+      </div>
+      <button class="dd-btn dd-btn--cta" id="run">Run experiment</button>
+      <span class="dataset" id="dataset-note"></span>
+    </div>
+
+    <div class="dd-card dd-card--tick" id="compare" hidden>
+      <span class="dd-eyebrow">Latest run per version</span>
+      <table class="dd-table">
+        <thead><tr><th>Version</th><th class="num">Routing accuracy</th><th class="num">No false promise</th><th class="num">Items</th><th>Experiment</th></tr></thead>
+        <tbody id="compare-body"></tbody>
+      </table>
+    </div>
+
+    <div id="runs" class="stack"><p class="note">No runs yet. Pick a version and press Run experiment.</p></div>
+  </section>
+
+  <!-- ───────────── How it works ───────────── -->
+  <section id="tab-how" hidden>
+    <p>The application lives in your own code. The harness is a small service next to it that owns three things: the task (how to call the application for one dataset item), the evaluators, and a trigger. Langfuse holds the dataset and stores every run, so runs of different application versions can be compared.</p>
+
+    <ol class="flow">
+      <li><b>Trigger.</b> Someone presses Run, here or on the dataset page in Langfuse (<i>Run experiment &gt; via Webhook</i>). Either way the harness receives a config, for example which application version to test.</li>
+      <li><b>Fetch.</b> The harness fetches the dataset from Langfuse with the SDK.</li>
+      <li><b>Run.</b> The SDK experiment runner calls the task once per item, concurrently, and traces each call.</li>
+      <li><b>Evaluate.</b> Item-level evaluators score each output against the expected output. A run-level evaluator scores the run as a whole.</li>
+      <li><b>Report.</b> Traces and scores land in Langfuse as one experiment run on the dataset. The harness also keeps a summary for this page.</li>
+    </ol>
+
+    <h2>The harness, in pseudo code</h2>
+<pre>
+# the trigger: both buttons end up in the same function
+on POST /api/run            (body = config)                      -> start(config, "applet")
+on POST /webhook/langfuse   (body = {datasetName, payload, ...}) -> verify signature
+                                                                    start(payload, "langfuse-webhook")
+start(config, trigger):
+    answer 202 at once                      # Langfuse expects a quick 2xx
+    in the background: run_experiment(config, trigger)
+
+run_experiment(config, trigger):
+    dataset = langfuse.get_dataset("support-ticket-routing")
+
+    task(item):                             # how to call YOUR application for one item
+        return handle_ticket(item.input.ticket, version = config.app_version)   # one Claude call
+
+    result = dataset.run_experiment(
+        name           = "ticket-router " + config.app_version,
+        task           = task,
+        evaluators     = [category_match, no_false_promise],   # per item
+        run_evaluators = [routing_accuracy],                   # once per run
+        metadata       = {app_version, trigger},
+    )
+    return summary(result)                  # scores per item, run scores, link to Langfuse
+</pre>
+
+    <h2>The evaluators, in pseudo code</h2>
+<pre>
+category_match(output, expected_output):        # item level, boolean, plain code
+    return output.category == expected_output.category
+
+no_false_promise(input, output):                # item level, boolean, an LLM judge
+    verdict = ask Claude: "does this reply claim the work is already done?"
+    return not verdict.claims_work_is_done
+
+routing_accuracy(item_results):                 # run level, number between 0 and 1
+    return share of items where category_match is true
+</pre>
+
+    <h2>Triggering from Langfuse</h2>
+    <p>On the dataset page in Langfuse, open <i>Run experiment</i>, choose <i>via Webhook</i> and configure:</p>
+<pre>
+URL             http://experiment-harness/webhook/langfuse
+Default config  {"app_version": "v2"}
+</pre>
+    <p>Langfuse then sends this request when someone presses Run. The config can be changed per run.</p>
+<pre>
+POST /webhook/langfuse
+x-langfuse-signature: t=&lt;unix seconds&gt;,v1=&lt;hmac-sha256 of "t.body"&gt;    (only if signing is enabled)
+
+{ "projectId": "...", "datasetId": "...", "datasetName": "support-ticket-routing",
+  "payload": {"app_version": "v2"} }
+</pre>
+    <p class="note">Langfuse only calls ports 80 and 443 and blocks private addresses unless the host is listed in <code>LANGFUSE_WEBHOOK_WHITELISTED_HOST</code>. That is why this harness runs as a container named <code>experiment-harness</code> on port 80 inside the Langfuse network.</p>
+  </section>
+
+  <!-- ───────────── SDK reference ───────────── -->
+  <section id="tab-sdk" hidden>
+    <p>The harness uses the experiment runner of the Langfuse Python SDK (v5). The runner handles concurrency, traces every task call, isolates failing items, and writes the item and run scores. The same runner exists in the JS/TS SDK as <code>dataset.runExperiment</code>.</p>
+    <p>Docs: <a href="https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk" target="_blank" rel="noopener">Experiments via SDK</a> · <a href="https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk#optional-trigger-sdk-experiment-from-ui" target="_blank" rel="noopener">Trigger an SDK experiment from the UI</a> · <a href="https://python.reference.langfuse.com/langfuse#Langfuse.run_experiment" target="_blank" rel="noopener">Python reference</a></p>
+
+    <h2>The task</h2>
+    <p>Receives one dataset item and returns the application's output. Anything traced inside it becomes part of that item's trace.</p>
+<pre>
+from langfuse import get_client
+from app import handle_ticket
+
+langfuse = get_client()            # reads LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL
+dataset = langfuse.get_dataset("support-ticket-routing")
+
+def task(*, item, **kwargs):
+    return handle_ticket(item.input["ticket"], version=version)
+</pre>
+
+    <h2>Item-level evaluators</h2>
+    <p>Run in the harness process, once per item. Each returns an <code>Evaluation</code>, which is stored as a score on that item's trace. One is plain code, the other asks Claude to judge the reply.</p>
+<pre>
+from langfuse import Evaluation
+
+def category_match(*, output, expected_output, **kwargs):
+    expected, got = expected_output["category"], output["category"]
+    return Evaluation(name="category_match", value=got == expected, data_type="BOOLEAN",
+                      comment=f"expected {expected}, got {got}")
+
+def no_false_promise(*, input, output, **kwargs):          # an LLM judge, no expected output needed
+    verdict = ask_claude(JUDGE_PROMPT, f"Ticket: {input['ticket']}\n\nReply: {output['reply']}", JUDGE_SCHEMA)
+    return Evaluation(name="no_false_promise", value=not verdict["claims_work_is_done"],
+                      data_type="BOOLEAN", comment=verdict["reason"])
+</pre>
+
+    <h2>Run-level evaluators</h2>
+    <p>Run once, over all item results. The score is attached to the experiment run.</p>
+<pre>
+def routing_accuracy(*, item_results, **kwargs):
+    values = [e.value for r in item_results for e in r.evaluations if e.name == "category_match"]
+    return Evaluation(name="routing_accuracy", value=sum(values) / len(values))
+</pre>
+
+    <h2>The run</h2>
+<pre>
+result = dataset.run_experiment(
+    name="ticket-router v2",
+    description="Ticket router v2, started from applet",
+    task=task,
+    evaluators=[category_match, no_false_promise],
+    run_evaluators=[routing_accuracy],
+    max_concurrency=4,
+    metadata={"app_version": "v2", "trigger": "applet"},
+)
+langfuse.flush()
+
+result.item_results       # per item: item, output, evaluations, trace_id
+result.run_evaluations    # the run-level scores
+result.dataset_run_url    # link to the run in Langfuse
+print(result.format())    # a readable summary for a terminal or CI log
+</pre>
+
+    <h2>Where the code is</h2>
+    <table class="dd-table">
+      <tbody>
+        <tr><td><code>app.py</code></td><td>The application under test: one Claude call, with system prompt versions v1 and v2.</td></tr>
+        <tr><td><code>experiment.py</code></td><td>Task, evaluators and the call to the experiment runner.</td></tr>
+        <tr><td><code>harness.py</code></td><td>The web server: this page, the Run endpoint and the Langfuse webhook.</td></tr>
+        <tr><td><code>seed.py</code></td><td>Creates the example dataset.</td></tr>
+        <tr><td><code>experiments/ticket_router_gate.py</code></td><td>The CI gate: the same experiment with thresholds. See the CI/CD tab.</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <!-- ───────────── CI/CD ───────────── -->
+  <section id="tab-ci" hidden>
+    <p>The same experiment can run on every pull request and block the merge when quality drops. The pipeline becomes a third trigger next to the two Run buttons: it runs the task and the evaluators that the harness already has, and adds one thing, a threshold.</p>
+
+    <ol class="flow">
+      <li><b>Trigger.</b> A pull request (or a push, or a release) starts the workflow.</li>
+      <li><b>Run.</b> <code>langfuse/experiment-action</code> installs the SDK, loads the dataset and calls <code>experiment(context)</code> in your gate script.</li>
+      <li><b>Gate.</b> The script compares the scores with its thresholds and raises <code>RegressionError</code> when one is missed. That fails the job.</li>
+      <li><b>Report.</b> The action posts the scores and a link to the run in Langfuse as a comment on the pull request. The run carries the commit, branch and job URL as metadata.</li>
+    </ol>
+
+    <h2>The gate, in pseudo code</h2>
+<pre>
+experiment(context):                        # context: Langfuse client + dataset, set up by the action
+    result = context.run_experiment(
+        name           = "PR gate: ticket-router",
+        task           = task,                                  # same task as the harness
+        evaluators     = [category_match, no_false_promise],    # same evaluators
+        run_evaluators = [routing_accuracy],
+    )
+    for metric, threshold in {routing_accuracy: 0.9, no_false_promise: 1.0}:
+        if score(result, metric) &lt; threshold:
+            raise RegressionError(result, metric, value, threshold)   # fails the job
+    return result
+</pre>
+
+    <h2>The gate script</h2>
+    <p>This file is in the folder as <code>experiments/ticket_router_gate.py</code>. It imports the task's application and the evaluators from the harness, so the applet, the webhook and CI all measure the same thing.</p>
+<pre>
+from langfuse import RegressionError, RunnerContext
+from app import handle_ticket
+from experiment import category_match, no_false_promise, routing_accuracy
+
+THRESHOLDS = {"routing_accuracy": 0.9, "no_false_promise": 1.0}
+
+def experiment(context: RunnerContext):
+    def task(*, item, **kwargs):
+        return handle_ticket(item.input["ticket"], version=APP_VERSION)
+
+    result = context.run_experiment(
+        name=f"PR gate: ticket-router {APP_VERSION}",
+        task=task,
+        evaluators=[category_match, no_false_promise],
+        run_evaluators=[routing_accuracy],
+    )
+
+    # an item without a score counts as a failure, it is not skipped
+    passed = [any(e.name == "no_false_promise" and e.value is True for e in item.evaluations)
+              for item in result.item_results]
+    scores = {
+        "routing_accuracy": next((e.value for e in result.run_evaluations if e.name == "routing_accuracy"), 0.0),
+        "no_false_promise": sum(passed) / len(passed) if passed else 0.0,
+    }
+    for metric, threshold in THRESHOLDS.items():
+        if scores[metric] &lt; threshold:
+            raise RegressionError(result=result, metric=metric, value=float(scores[metric]), threshold=threshold)
+    return result
+</pre>
+
+    <h2>The GitHub Actions workflow</h2>
+    <p>Save as <code>.github/workflows/langfuse-experiment.yml</code>. Pin the action to a tag from its <a href="https://github.com/langfuse/experiment-action/releases" target="_blank" rel="noopener">releases page</a>.</p>
+<pre>
+name: Langfuse experiment gate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read            # check out the repository
+  pull-requests: write      # post the result as a comment
+  actions: read             # link the comment to this job's logs
+
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install anthropic            # what the task itself needs
+
+      - uses: langfuse/experiment-action@&lt;release tag&gt;
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        with:
+          langfuse_public_key: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+          langfuse_secret_key: ${{ secrets.LANGFUSE_SECRET_KEY }}
+          langfuse_base_url: https://cloud.langfuse.com     # your Langfuse, reachable from the runner
+          experiment_path: experiments/ticket_router_gate.py
+          dataset_name: support-ticket-routing
+          github_token: ${{ github.token }}
+</pre>
+
+    <h2>What to decide before turning it on</h2>
+    <table class="dd-table">
+      <tbody>
+        <tr><td><b>Where Langfuse is</b></td><td>The runner must reach it. This demo's Langfuse is on <code>localhost</code>, which a GitHub-hosted runner cannot reach: use Langfuse Cloud, a self-hosted Langfuse with a public address, or a self-hosted runner in the same network.</td></tr>
+        <tr><td><b>Secrets</b></td><td><code>LANGFUSE_PUBLIC_KEY</code>, <code>LANGFUSE_SECRET_KEY</code> and <code>ANTHROPIC_API_KEY</code> as repository secrets. Pull requests from forks do not get secrets.</td></tr>
+        <tr><td><b>Release policy</b></td><td>A threshold on an average can hide one newly failing case. For cases that must never break, compare each case with a reviewed baseline file kept in the repository.</td></tr>
+        <tr><td><b>Model variance</b></td><td>The application and the judge both call a model, so a score can move by an item between runs. Set thresholds with that in mind, or pin the dataset version with <code>dataset_version</code> to keep at least the inputs fixed.</td></tr>
+        <tr><td><b>Cost</b></td><td>Every run of this gate makes 20 model calls. Choose the trigger accordingly.</td></tr>
+        <tr><td><b>Other CI systems</b></td><td>The action is for GitHub. Elsewhere, run a script that calls <code>dataset.run_experiment</code> as on the SDK tab and exits with a non-zero code when a threshold is missed.</td></tr>
+      </tbody>
+    </table>
+
+    <p>Docs: <a href="https://langfuse.com/docs/evaluation/experiments/experiments-ci-cd" target="_blank" rel="noopener">Experiments in CI/CD</a> · <a href="https://github.com/langfuse/experiment-action" target="_blank" rel="noopener">langfuse/experiment-action</a></p>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const pct = (v) => v == null ? "–" : Math.round(v * 100) + "%";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// A status is always a dot plus a word, never colour alone.
+const chip = (kind, word, title = "") =>
+  `<span class="dd-chip dd-chip--${kind}" title="${esc(title)}"><span class="dd-chip__dot"></span>${esc(word)}</span>`;
+const verdict = (score) => score == null ? chip("neutral", "No score")
+  : score.value ? chip("active", "Pass", score.comment || "") : chip("failed", "Fail", score.comment || "");
+const STATUS = {running: ["pending", "Running"], done: ["active", "Done"], failed: ["failed", "Failed"]};
+const TRIGGER = {"applet": "Applet", "langfuse-webhook": "Langfuse webhook"};
+
+document.querySelectorAll(".dd-tab").forEach((tab) => tab.addEventListener("click", () => {
+  document.querySelectorAll(".dd-tab").forEach((t) => {
+    t.setAttribute("aria-selected", t === tab);
+    t === tab ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current");
+  });
+  ["run", "how", "sdk", "ci"].forEach((name) => $("tab-" + name).hidden = name !== tab.dataset.tab);
+}));
+
+$("run").addEventListener("click", async () => {
+  $("run").disabled = true;
+  await fetch("/api/run", {
+    method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({app_version: $("version").value}),
+  });
+  await refresh();
+});
+
+function renderRun(run) {
+  const head = `<div class="run-head">
+      <div class="run-title"><b>${esc(run.config.app_version)}</b>
+        ${chip(...STATUS[run.status])}
+        <span class="dd-chip dd-chip--neutral">${esc(TRIGGER[run.trigger] || run.trigger)}</span></div>
+      <span class="when">${esc(run.started_at.replace("T", " ").replace("+00:00", " UTC"))}</span></div>`;
+  if (run.status === "running") return `<div class="dd-card">${head}<p class="note" style="margin:0">Running the application over the dataset…</p></div>`;
+  if (run.status === "failed") return `<div class="dd-card">${head}<p class="error">${esc(run.error)}</p></div>`;
+  const r = run.result;
+  const tile = (label, value) => `<div class="dd-stat-tile"><span class="dd-stat-tile__label">${label}</span><span class="dd-stat-tile__value">${value}</span></div>`;
+  const rows = r.items.map((item) => `<tr>
+      <td>${esc(item.ticket)}</td><td><code>${esc(item.expected)}</code></td><td><code>${esc(item.output.category)}</code></td>
+      <td>${verdict(item.scores.category_match)}</td><td>${verdict(item.scores.no_false_promise)}</td></tr>`).join("");
+  return `<div class="dd-card">${head}
+    <div class="dd-stat-grid">
+      ${tile("Routing accuracy", pct(r.scores.routing_accuracy))}
+      ${tile("No false promise", pct(r.scores.no_false_promise))}
+      ${tile("Items", r.item_count)}
+    </div>
+    ${r.url ? `<a class="run-link" href="${esc(r.url)}" target="_blank" rel="noopener">Open ${esc(r.run_name)} in Langfuse</a>` : ""}
+    <details><summary>Items</summary>
+      <table class="dd-table"><thead><tr><th>Ticket</th><th>Expected</th><th>Got</th><th>category_match</th><th>no_false_promise</th></tr></thead>
+      <tbody>${rows}</tbody></table></details></div>`;
+}
+
+let lastRuns = "";
+async function refresh() {
+  const data = await (await fetch("/api/runs")).json();
+  $("dataset-note").textContent = "dataset: " + data.dataset;
+  $("run").disabled = data.runs.some((run) => run.status === "running");
+  const snapshot = JSON.stringify(data.runs);
+  if (snapshot === lastRuns) return;        // nothing changed: keep open item lists open
+  lastRuns = snapshot;
+  if (data.runs.length) $("runs").innerHTML = data.runs.map(renderRun).join("");
+
+  const latest = {};
+  for (const run of data.runs) if (run.status === "done" && !latest[run.config.app_version]) latest[run.config.app_version] = run.result;
+  const versions = Object.keys(latest).sort();
+  $("compare").hidden = versions.length === 0;
+  $("compare-body").innerHTML = versions.map((v) => `<tr><td><b>${v}</b></td>
+      <td class="num">${pct(latest[v].scores.routing_accuracy)}</td><td class="num">${pct(latest[v].scores.no_false_promise)}</td>
+      <td class="num">${latest[v].item_count}</td>
+      <td>${latest[v].url ? `<a href="${esc(latest[v].url)}" target="_blank" rel="noopener">${esc(latest[v].run_name)}</a>` : ""}</td></tr>`).join("");
+}
+
+refresh();
+setInterval(refresh, 1500);
+</script>
+</body>
+</html>

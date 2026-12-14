@@ -1,0 +1,20 @@
+# The experiment harness. Settings come from .env (copy .env.example).
+# The applet is served at http://localhost:8787 unless HARNESS_BIND / HARNESS_PORT say otherwise.
+# For a self-hosted Langfuse on the same Docker host, also load docker-compose.langfuse-network.yml.
+services:
+  experiment-harness:
+    build: .
+    container_name: experiment-harness
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Record prompts and replies on the Anthropic SDK's spans, so Langfuse shows them on each generation.
+      ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE: content
+    ports:
+      - "${HARNESS_BIND:-127.0.0.1}:${HARNESS_PORT:-8787}:80"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost/api/runs', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

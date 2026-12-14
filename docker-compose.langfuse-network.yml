@@ -1,0 +1,13 @@
+# Use with a self-hosted Langfuse running in Docker on the same host
+# (COMPOSE_FILE=docker-compose.yml:docker-compose.langfuse-network.yml in .env).
+# Puts the harness on Langfuse's network, so that
+#   - the harness reaches Langfuse at http://langfuse-web:3000
+#   - Langfuse reaches the harness at http://experiment-harness (port 80, as its webhook rules require)
+services:
+  experiment-harness:
+    networks: [langfuse]
+
+networks:
+  langfuse:
+    name: ${LANGFUSE_NETWORK:-langfuse_default}
+    external: true

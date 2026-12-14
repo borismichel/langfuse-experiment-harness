@@ -1,0 +1,832 @@
+/* ==========================================================================
+   Langfuse / Demo Depot design tokens — STANDALONE build for asset design
+   Generated from the portal's canonical web/theme/globals.css (BRAND.md, LAN-41,
+   LAN-43, LAN-66, LAN-405). Same values, same names; the Tailwind-only bits
+   (@theme inline, @layer) are stripped so this file works in any plain HTML
+   page, Playwright/Chrome render, or design tool import.
+
+   Dark mode: add class="dark" to <html> (or any ancestor). Every semantic token
+   has a dark value — ship every asset in both.
+
+   Load fonts before this file, e.g.
+   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+   ========================================================================== */
+
+/* ==========================================================================
+   Demo Depot — canonical portal theme (LAN-41)
+   1:1 mapping of BRAND.md tokens (board directive LAN-14 / LAN-40) into the
+   shadcn/Tailwind CSS custom-property contract. This file is the single
+   source of truth for the portal's colors, radius, and font stacks.
+
+   Rules (BRAND.md, non-negotiable):
+     1. Warm neutrals only — no cold zinc/slate anywhere.
+     2. One accent: chartreuse #FBFF81, used as FILL (dark text on top),
+        never as body/low-contrast text.
+     3. Indigo is for links only, not decoration.
+     4. Every surface ships light + dark.
+
+   E1-5 integration: import this file as the base of app/globals.css.
+   Do NOT run `shadcn init` defaults over it (that reintroduces zinc).
+   ========================================================================== */
+
+/* ---------- Brand primitives (verbatim from BRAND.md) ---------- */
+:root {
+  /* Neutrals — light */
+  --brand-paper: #f6f6f3;
+  --brand-beige: #f1ede1;
+  --brand-surface-1: #edede8;
+  --brand-surface-2: #e5e5e1;
+  --brand-ink: #222220;
+  --brand-ink-2: #3d3d38;
+  --brand-ink-3: #6b6b66;
+  /* Neutrals — dark */
+  --brand-dark-bg: #171714;
+  --brand-dark-surface-1: #1e1e1b;
+  --brand-dark-surface-2: #252522;
+  --brand-dark-ink: #e8e8e4;
+  --brand-dark-ink-2: #b4b4ae;
+  /* ink-3 lifted #7a7a74 -> #8e8e88 (LAN-160). The old value cleared AA only on
+     the page canvas (4.16) and failed on every surface above it — worst case the
+     StatusPill neutral fill (3.56). Tertiary text is the <dl> label token, so it
+     must clear 4.5 on the LIGHTEST surface it lands on, not the darkest:
+     #8e8e88 = 5.45 on bg, 5.07 on card, 4.90 on muted/40, 4.67 on muted. */
+  --brand-dark-ink-3: #8e8e88;
+  /* Accent & interactive */
+  --brand-chartreuse: #fbff81;      /* hero accent — fill only */
+  --brand-chartreuse-ink: #4c4d23;  /* text on chartreuse / dark-mode CTA tint */
+  --brand-active-tint: #fbffd6;     /* light selected/hover wash */
+  --brand-active-tint-dark: #2b2c16;
+  --brand-link: #4f39f6;            /* indigo — links only (light) */
+  --brand-link-dark: #7b8ff8;       /* indigo — links only (dark) */
+  /* Status */
+  --brand-error: #cc3314;
+  --brand-success: #538a2e;
+  --brand-info: #b3abef;
+  --brand-idea: #119da4;
+  --brand-warning: #e09d00;
+}
+
+/* ---------- Semantic theme: light (default) ---------- */
+:root {
+  --background: var(--brand-paper);
+  --foreground: var(--brand-ink);
+
+  --card: #ffffff;                      /* warm-neutral elevation on paper; see README "open mappings" */
+  --card-foreground: var(--brand-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--brand-ink);
+
+  --primary: var(--brand-chartreuse);   /* CTA fill */
+  --primary-foreground: var(--brand-chartreuse-ink);
+
+  --secondary: var(--brand-surface-2);
+  --secondary-foreground: var(--brand-ink-2);
+
+  --muted: var(--brand-surface-1);
+  --muted-foreground: var(--brand-ink-3);
+
+  --accent: var(--brand-active-tint);   /* hover / selected wash */
+  --accent-foreground: var(--brand-ink);
+
+  --destructive: var(--brand-error);
+  --destructive-foreground: #ffffff;
+
+  --success: var(--brand-success);
+  --warning: var(--brand-warning);
+  --info: var(--brand-info);
+  --idea: var(--brand-idea);
+
+  /* Status-as-TEXT ramp (LAN-43 design ruling): the raw status hues are
+     fills/borders/icons only — inline status text uses these AA-safe values
+     (≥4.5:1 on the mode's canvas, validated by UXDesigner). */
+  --success-text: #3f6b22;
+  --warning-text: #8a6100;
+  --destructive-text: #b22a10;
+  --info-text: #5348c9;
+  --idea-text: #0d7a80;
+
+  /* Neutral body copy on a tinted status surface (Callout/banner/inline alert)
+     — the SECONDARY ink step, not the tertiary muted-foreground. LAN-323: on a
+     tinted /10 tone the muted ink (#8e8e88 dark) fell below AA (warning 4.27,
+     info 4.21). This is decoupled from --muted-foreground on purpose: that is a
+     canvas token; re-muting it must never regress callouts again. The tone is
+     carried by the tint + border + bold title, so the body stays neutral. */
+  --callout-body: var(--brand-ink-2);
+
+  --border: var(--brand-surface-2);
+  --input: var(--brand-surface-2);
+  --ring: var(--brand-link);            /* focus ring = interactive indigo (LAN-43: chartreuse fails 3:1 non-text) */
+
+  --link: var(--brand-link);
+
+  /* Sidebar (shadcn sidebar contract) — beige panel per BRAND surface set */
+  --sidebar: var(--brand-beige);
+  --sidebar-foreground: var(--brand-ink);
+  --sidebar-primary: var(--brand-chartreuse);
+  --sidebar-primary-foreground: var(--brand-chartreuse-ink);
+  --sidebar-accent: var(--brand-active-tint);
+  --sidebar-accent-foreground: var(--brand-ink);
+  --sidebar-border: var(--brand-surface-2);
+  --sidebar-ring: var(--brand-link);
+
+  /* Shape — BRAND.md radius scale, 0.5rem base */
+  --radius: 0.5rem;
+
+  /* Type — BRAND.md stacks (F37 Analog is licensed; Space Grotesk is the
+     approved open fallback and what the wordmark ships in) */
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
+}
+
+/* ---------- Semantic theme: dark ---------- */
+.dark {
+  --background: var(--brand-dark-bg);
+  --foreground: var(--brand-dark-ink);
+
+  --card: var(--brand-dark-surface-1);
+  --card-foreground: var(--brand-dark-ink);
+  --popover: var(--brand-dark-surface-1);
+  --popover-foreground: var(--brand-dark-ink);
+
+  --primary: var(--brand-chartreuse);   /* chartreuse pops on dark (BRAND rule 2) */
+  --primary-foreground: var(--brand-chartreuse-ink);
+
+  --secondary: var(--brand-dark-surface-2);
+  --secondary-foreground: var(--brand-dark-ink-2);
+
+  --muted: var(--brand-dark-surface-2);
+  --muted-foreground: var(--brand-dark-ink-3);
+
+  --accent: var(--brand-active-tint-dark);
+  --accent-foreground: var(--brand-dark-ink);
+
+  --destructive: var(--brand-error);
+  --destructive-foreground: #ffffff;
+
+  /* Status-as-TEXT ramp — dark canvas (LAN-43): raw hues fail AA as text
+     here (error #CC3314 on #171714 = 3.49:1). */
+  --success-text: #7cc47f;
+  --warning-text: #e5ac45;
+  --destructive-text: #f2694a;
+  --info-text: #b3abef;
+  --idea-text: #3fc3c9;
+
+  /* Callout/banner body on tinted tones — dark secondary ink #b4b4ae clears AA
+     on the worst-case /10 tint (info 6.65:1, warning 6.75:1); see LAN-323. */
+  --callout-body: var(--brand-dark-ink-2);
+
+  --border: var(--brand-dark-surface-2);
+  --input: var(--brand-dark-surface-2);
+  --ring: var(--brand-link-dark);
+
+  --link: var(--brand-link-dark);
+
+  --sidebar: var(--brand-dark-surface-1);
+  --sidebar-foreground: var(--brand-dark-ink);
+  --sidebar-primary: var(--brand-chartreuse);
+  --sidebar-primary-foreground: var(--brand-chartreuse-ink);
+  --sidebar-accent: var(--brand-active-tint-dark);
+  --sidebar-accent-foreground: var(--brand-dark-ink);
+  --sidebar-border: var(--brand-dark-surface-2);
+  --sidebar-ring: var(--brand-link-dark);
+}
+
+/* ---------- Tailwind v4 theme bridge ----------
+   With Tailwind v4 (shadcn "new-york" v4 templates), append this file after
+   `@import "tailwindcss";` and keep the block below so utilities like
+   bg-background / text-primary / rounded-lg resolve to the brand tokens.
+   On Tailwind v3, delete this block and mirror it in tailwind.config.ts. */
+
+/* ---------- Base element rules the brand mandates ---------- */
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+  /* Indigo is for links only (BRAND rule 3) */
+  a:not([class]) {
+    color: var(--link);
+    text-underline-offset: 2px;
+  }
+
+/* ==========================================================================
+   LAN-405 visual language (LAN-409 deliverable B-1, folded in by LAN-410)
+   Source of truth: design/lan-405-ui-rework/visual/language.css
+
+   Purely ADDITIVE over the canonical theme above — no token here forks or
+   recolors an existing one. New custom properties + `dd-` component utilities
+   that express the seven reference principles from the BRIEF.
+
+   Chartreuse discipline is unchanged: `--primary` is FILL only. `.dd-mark`
+   (marker-highlight) and `.dd-btn--cta` are the only chartreuse-carrying
+   utilities, and both put `--primary-foreground` ink on top.
+   ========================================================================== */
+
+/* ---------- New primitives (fold into globals.css :root) ---------- */
+:root {
+  /* `--canvas-cell` is the 32px module the whole layout snaps to (exported as
+     `--spacing-cell`). The flat grid texture that used to paint over the canvas
+     was removed (LAN-66) — the state language, not a background grid, now
+     carries the "blueprint" read. `--canvas-hatch` remains for the -45° hatch. */
+  --canvas-cell: 32px;
+  --canvas-hatch: color-mix(in srgb, var(--brand-ink) 5%, transparent);
+
+  /* Card anatomy — hairline, never shadow (principle 3). `--tick` is the
+     resting corner-detail on framed/hero cards; `--tick-active` is the ink the
+     corner brackets take when a surface is hovered/focused/selected (LAN-66) —
+     it tracks `--foreground`, matching the selected left-tick convention. */
+  --tick: var(--border);
+  --tick-active: var(--foreground);
+  --tick-size: 10px;      /* L-bracket arm length — short corner tick, per langfuse.com/guides */
+  --tick-weight: 1px;     /* L-bracket stroke = the hairline width; the corner reads by COLOR (ink),
+                             not by a heavier line — the frame width stays consistent (LAN-66 review) */
+  --hairline: var(--border);
+
+  /* Shared tick + hatch PRIMITIVES (LAN-66). One definition of the four-corner
+     L-bracket geometry and the -45° hatch, consumed by `.dd-card--tick` (the
+     static blueprint frame), `.dd-hatch`, and the `.dd-interactive` state motif
+     — promoted, never re-authored per site (a tick-size change lands in one
+     place). The brackets paint in `currentColor`, so each consumer picks the ink
+     via its own `color` (the resting frame uses `--tick`, the state uses
+     `--tick-active`). Note: a nested `var()` colour token does NOT work here —
+     a `var()` inside a custom property resolves against the property's own
+     declaration scope, not the consumer's, so the override silently falls back;
+     `currentColor` is the one indirection that binds per element. The image is
+     eight strips (two per corner). */
+  --tick-image:
+    linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+  --tick-corners-size:
+    var(--tick-size) var(--tick-weight), var(--tick-weight) var(--tick-size),
+    var(--tick-size) var(--tick-weight), var(--tick-weight) var(--tick-size),
+    var(--tick-size) var(--tick-weight), var(--tick-weight) var(--tick-size),
+    var(--tick-size) var(--tick-weight), var(--tick-weight) var(--tick-size);
+  --tick-corners-position:
+    top left, top left,
+    top right, top right,
+    bottom left, bottom left,
+    bottom right, bottom right;
+  --hatch-image: repeating-linear-gradient(
+    -45deg,
+    var(--canvas-hatch) 0, var(--canvas-hatch) 1px,
+    transparent 1px, transparent 7px
+  );
+
+  /* Type scale — a restrained modular ramp (~1.22) so hierarchy comes from
+     size/weight, not new typefaces (principle 5). rem-based. */
+  --text-eyebrow: 0.6875rem;   /* 11px — small-caps mono section labels     */
+  --text-meta: 0.75rem;        /* 12px — mono stats / table meta            */
+  --text-body: 0.875rem;       /* 14px — Inter body                         */
+  --text-lead: 1.0625rem;      /* 17px — muted lead paragraph               */
+  --text-h3: 1.125rem;         /* 18px — card title                        */
+  --text-h2: 1.5rem;           /* 24px — section heading                    */
+  --text-h1: 2rem;             /* 32px — page title                        */
+  --text-display: 3.25rem;     /* 52px — hero display (Space Grotesk)      */
+  --tracking-eyebrow: 0.08em;
+  --leading-display: 1.04;
+}
+.dark {
+  --canvas-hatch: color-mix(in srgb, var(--brand-dark-ink) 6%, transparent);
+}
+
+/* ==========================================================================
+   Component utilities — reference implementations, tokens only
+   (unlayered in this standalone build; plain CSS, no Tailwind needed)
+   ========================================================================== */
+
+/* --- Warm canvas (principle 1) --- */
+/* Flat colour only. The subtle grid texture was removed (LAN-66): it read as
+   noise behind content, and the corner-bracket + hatch STATE language now
+   carries the blueprint feel where it means something (on interaction), rather
+   than everywhere at rest. `--canvas-cell` still drives layout spacing. */
+.dd-canvas {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+/* Diagonal hatch used sparingly to "frame" hero/empty zones (the reference's
+   corner hatch blocks). Apply as a decorative panel fill, never behind body. */
+.dd-hatch {
+  background-image: var(--hatch-image);
+}
+
+/* --- Card anatomy (principle 3): hairline border, flat, corner ticks --- */
+.dd-card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+/* Corner-tick treatment for framed/hero cards. Four L-brackets drawn with
+   layered gradients so the card reads as "blueprint frame", not a plain box. */
+.dd-card--tick {
+  position: relative;
+  border-color: transparent;
+  /* Sharp corners: the L-tick IS the corner, so it sits on a 90° angle (BRAND
+     "Shape" exception — matches the framed cards on langfuse.com/guides). */
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hairline) 45%, transparent);
+}
+.dd-card--tick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  color: var(--tick);   /* resting brackets = hairline ink (currentColor) */
+  /* Shared primitives — same geometry the interactive state uses. */
+  background-image: var(--tick-image);
+  background-repeat: no-repeat;
+  background-size: var(--tick-corners-size);
+  background-position: var(--tick-corners-position);
+}
+
+/* --- Interactive state language (LAN-66): brackets + hatch, never a fill ---
+   The system-wide hover / focus-visible / selected treatment. It promotes the
+   static `.dd-card--tick` frame and `.dd-hatch` texture into a STATE: a neutral
+   overlay draws the four corner L-brackets (in `--tick-active`) plus a faint
+   -45° hatch, invisible at rest and revealed by interaction. No surface ever
+   gains a background FILL or a pill on hover/selected — the motif is the whole
+   signal, so it composes over any `.dd-card` / `.dd-tile` without recolouring it.
+
+   Selected is expressed three interchangeable ways so it drops onto existing
+   markup: `[aria-selected="true"]`, `[data-selected="true"]`, `.is-selected`.
+   The overlay is `pointer-events: none` and `inset: 0`, so it never eats clicks
+   and its corners land in the card's padding, clear of content. */
+.dd-interactive {
+  position: relative;
+  /* Sharp corners: the L-tick IS the corner, so it must land on a 90° angle,
+     not float off a rounded one (BRAND "Shape" exception — matches the framed
+     corner-ticked cards on langfuse.com/guides). Squared at rest too, so the
+     bracket reveal doesn't pop the radius. */
+  border-radius: 0;
+}
+.dd-interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  /* Shared primitives: the corner brackets take the active ink (via currentColor),
+     the hatch is the same -45° fill as `.dd-hatch`. */
+  color: var(--tick-active);
+  background-image: var(--tick-image), var(--hatch-image);
+  background-repeat: no-repeat;
+  background-size: var(--tick-corners-size), auto;
+  background-position: var(--tick-corners-position), center;
+}
+/* Reveal on hover, on keyboard focus (of the element OR a descendant such as a
+   card's link overlay), and while selected. */
+.dd-interactive:hover::after,
+.dd-interactive:focus-visible::after,
+.dd-interactive:has(:focus-visible)::after,
+.dd-interactive[aria-selected="true"]::after,
+.dd-interactive[data-selected="true"]::after,
+.dd-interactive.is-selected::after {
+  opacity: 1;
+}
+/* Focus-visible additionally keeps the indigo ring (brand: indigo = links +
+   focus only). The hairline brackets ride along for the brand read, but the
+   ring is the guaranteed keyboard-visible, WCAG-AA-contrast focus indicator in
+   both themes — `--ring` is `--brand-link` (light) / `--brand-link-dark` (dark),
+   both ≥3:1 non-text against their canvas. */
+.dd-interactive:focus-visible,
+.dd-interactive:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* --- Catalog tile (principle 3): the integrations-page unit --- */
+.dd-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  color: var(--card-foreground);
+}
+.dd-tile__icon {
+  width: 28px; height: 28px; flex: 0 0 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: calc(var(--radius) - 3px);
+  background: var(--muted); color: var(--muted-foreground);
+  font-family: var(--font-mono); font-size: 13px;
+}
+.dd-tile__label { font-weight: 600; font-size: var(--text-body); }
+.dd-tile__desc { color: var(--muted-foreground); font-size: var(--text-meta); }
+
+/* --- Marker-highlight (principle 2): chartreuse FILL behind display text --- */
+.dd-mark {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* --- Type utilities (principle 5) --- */
+.dd-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.dd-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-display);
+  line-height: var(--leading-display);
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+.dd-h1 { font-family: var(--font-display); font-weight: 700; font-size: var(--text-h1); letter-spacing: -0.01em; }
+.dd-h2 { font-family: var(--font-display); font-weight: 600; font-size: var(--text-h2); }
+.dd-lead { font-size: var(--text-lead); color: var(--muted-foreground); }
+
+/* --- Stat row (principle 5): label left, mono number right-aligned --- */
+.dd-stats { display: flex; flex-direction: column; gap: 0.5rem; }
+.dd-stat {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 1rem; padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.dd-stat__label { color: var(--muted-foreground); font-size: var(--text-body); }
+.dd-stat__value { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--foreground); }
+
+/* --- Stat tiles (LAN-435): launchpad KPI row, mono right-aligned numbers.
+   Warm-neutral cards, number in mono/foreground — chartreuse is NOT used here
+   (accent stays reserved for the single CTA). An empty tile ("—") is muted. --- */
+.dd-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+.dd-stat-tile {
+  display: flex; flex-direction: column; gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--hairline); border-radius: var(--radius);
+  background: var(--card); color: var(--card-foreground);
+}
+.dd-stat-tile__label {
+  font-family: var(--font-mono); font-size: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.dd-stat-tile__value {
+  font-family: var(--font-mono); font-size: var(--text-h2); line-height: 1.1;
+  color: var(--foreground); text-align: right; font-variant-numeric: tabular-nums;
+}
+.dd-stat-tile__value--empty { color: var(--muted-foreground); }
+
+/* --- Buttons (principle 6): quiet pills + keyboard hint --- */
+.dd-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font: inherit; font-weight: 600; font-size: var(--text-body);
+  padding: 0.5rem 0.9rem; border-radius: 999px;
+  border: 1px solid var(--hairline); background: var(--card); color: var(--foreground);
+  cursor: pointer;
+}
+.dd-btn--cta   { background: var(--primary); color: var(--primary-foreground); border-color: transparent; } /* the single chartreuse CTA */
+.dd-btn--ink   { background: var(--foreground); color: var(--background); border-color: transparent; }      /* ink pill (ref "Start free") */
+.dd-btn--ghost { background: transparent; }
+.dd-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.dd-kbd {
+  font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1;
+  padding: 0.15rem 0.35rem; border-radius: calc(var(--radius) - 3px);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: inherit;
+}
+.dd-btn--ink .dd-kbd { background: color-mix(in srgb, var(--background) 22%, transparent); }
+.dd-btn--cta .dd-kbd { background: color-mix(in srgb, var(--primary-foreground) 16%, transparent); }
+
+/* --- Chips / badges (principle 6): muted status, dot as the signal --- */
+.dd-chip {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: var(--text-meta); font-weight: 500;
+  padding: 0.15rem 0.6rem; border-radius: 999px;
+  border: 1px solid var(--hairline); background: var(--card); color: var(--foreground);
+}
+.dd-chip__dot { width: 7px; height: 7px; border-radius: 999px; background: var(--muted-foreground); }
+/* Status variants: dot = raw hue (fill), text = AA-safe ramp. Color is never
+   the ONLY signal — the word ("Active", "Failed") always rides along. */
+.dd-chip--active  { color: var(--success-text); }
+.dd-chip--active  .dd-chip__dot { background: var(--success); }
+.dd-chip--failed  { color: var(--destructive-text); }
+.dd-chip--failed  .dd-chip__dot { background: var(--destructive); }
+.dd-chip--pending { color: var(--warning-text); }
+.dd-chip--pending .dd-chip__dot { background: var(--warning); }
+.dd-chip--neutral { color: var(--muted-foreground); }
+
+/* --- Hairline table (principle 6): no zebra, hairline rules, mono meta --- */
+.dd-table { width: 100%; border-collapse: collapse; font-size: var(--text-body); }
+.dd-table th {
+  text-align: left; font-weight: 500; color: var(--muted-foreground);
+  font-family: var(--font-mono); font-size: var(--text-meta);
+  text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--hairline);
+}
+.dd-table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--hairline); }
+.dd-table td.num { font-family: var(--font-mono); font-size: var(--text-meta); text-align: right; color: var(--muted-foreground); }
+.dd-table tr:hover td { background: var(--accent); }
+
+/* --- Nav shell (principle 4): grouped left nav, small-caps labels --- */
+.dd-nav { background: var(--sidebar); color: var(--sidebar-foreground);
+  border: 1px solid var(--sidebar-border); border-radius: var(--radius); padding: 0.75rem; width: 220px; }
+.dd-nav__group { padding: 0.5rem 0.5rem 0.25rem; }
+.dd-nav__group-label {
+  font-family: var(--font-mono); font-size: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow); text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.dd-nav__item { display: block; padding: 0.35rem 0.6rem; border-radius: calc(var(--radius) - 3px);
+  color: var(--muted-foreground); font-size: var(--text-body); text-decoration: none; }
+.dd-nav__item[aria-current="page"] {
+  background: var(--sidebar-accent); color: var(--sidebar-accent-foreground);
+  font-weight: 600; box-shadow: inset 2px 0 0 var(--foreground); /* left tick */
+}
+
+/* --- Right rail (principle 4): "On this page" active tick --- */
+.dd-rail__label { font-family: var(--font-mono); font-size: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted-foreground); }
+.dd-rail__item { display: block; padding: 0.25rem 0 0.25rem 0.75rem; color: var(--muted-foreground);
+  font-size: var(--text-body); text-decoration: none; border-left: 2px solid transparent; }
+.dd-rail__item[aria-current="true"] { color: var(--foreground); border-left-color: var(--foreground); }
+
+/* --- Tab strip (Spec C · slice 16, #79): horizontal surface selectors ----------
+   The workbench's tab strips (Talk track / Story; the artifact tabs; the per-job
+   log selector) shipped their SELECTED state as a background FILL — the `--accent`
+   wash LAN-66 retired — plus a rounded pill. #79 AC1 is explicit: no fills or
+   pills remain as state affordances. A horizontal tab is not a card surface, so it
+   takes the tick language's horizontal form: a bottom active-tick (the direct
+   analog of `.dd-nav__item`'s left tick and `.dd-rail__item`'s left border), the
+   label lifting to the foreground ink — never a filled block. Selection is carried
+   by `aria-current`, the same "current item" hook the nav and rail already use, so
+   it is valid on a plain <button> and conveyed to assistive tech (the retired tabs
+   conveyed selection by colour alone). The strip scrolls on narrow screens rather
+   than overflow its card (AC7 mobile).
+
+   `.dd-tabs` is LAYOUT-ONLY (flex + scroll): a full-width tab bar draws its own
+   strip hairline with a `border-b` on the same element, while a tab group seated
+   in an existing header (the log well's per-job selector) omits it — the active
+   tick alone carries the selection there. */
+.dd-tabs {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;                          /* narrow widths scroll the strip, never overflow */
+}
+.dd-tab {
+  flex: 0 0 auto;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-bottom: 2px solid transparent;      /* the tick channel — never a fill */
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit; font-size: var(--text-body); font-weight: 500;
+  white-space: nowrap; cursor: pointer;
+}
+.dd-tab:hover { color: var(--foreground); }  /* hover lifts the ink, no wash */
+.dd-tab[aria-current="true"] {
+  color: var(--foreground);
+  font-weight: 600;
+  border-bottom-color: var(--foreground);    /* the bottom active-tick */
+}
+/* Indigo focus ring (brand: indigo = links + focus), inset so it hugs the flush
+   tab rather than colliding with its neighbours. */
+.dd-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* --- Live phase timeline (Spec C · slice 5, #68) ---
+   Four human-labelled nodes on the dashboard body, each reporting liveness so the
+   wait is never a mute "running". The node-state machine is pure/tested in
+   `web/lib/pipeline-view.ts`; these rules only paint the six states. Colour is
+   never the only signal — every node carries a text status ("Live", "Stalled",
+   "Failed", …) and the `-text` AA ramps carry the ink (WCAG AA, light + dark).
+   Corner brackets reuse the shared `--tick-image` primitive (LAN-66 #66); the
+   hatch marches (live) or holds (stalled) so motion itself reads as progress. */
+/* Flex-wrap, not a fixed grid: the phase nodes tile a row, and the full-width
+   cost/cap gate slot (#75) forces a clean line break between "Generating data" and
+   the nodes after it — no orphaned grid cells. One per row on mobile, ~four across
+   once there is width. */
+.dd-timeline { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+.dd-timeline > .dd-node { flex: 1 1 100%; }
+@media (min-width: 768px) { .dd-timeline > .dd-node { flex: 1 1 150px; } }
+/* The gate node's slot spans the whole row, dropping the decision node onto its
+   own full-width line in the flow. */
+.dd-gate-slot { flex: 1 1 100%; list-style: none; }
+
+.dd-node {
+  position: relative;
+  display: flex; flex-direction: column; gap: 0.4rem;
+  min-height: 104px;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0;               /* the corner tick IS the corner — square (BRAND) */
+  background: var(--card);
+  color: var(--foreground);
+}
+/* Corner brackets — the shared L-tick primitive, inked per state via currentColor
+   on ::after so the node's own `color` stays the text ink. Shared verbatim by the
+   cost/cap gate node (#75), which wears the same square, corner-ticked frame. */
+.dd-node::after,
+.dd-gate::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  color: var(--tick);
+  background-image: var(--tick-image);
+  background-repeat: no-repeat;
+  background-size: var(--tick-corners-size);
+  background-position: var(--tick-corners-position);
+}
+.dd-node__index {
+  font-family: var(--font-mono); font-size: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow); color: var(--muted-foreground);
+}
+.dd-node__label { font-family: var(--font-display); font-weight: 600; font-size: var(--text-body); line-height: 1.2; }
+.dd-node__status { display: flex; align-items: center; gap: 0.4rem; font-size: var(--text-meta); color: var(--muted-foreground); }
+.dd-node__elapsed { font-family: var(--font-mono); }
+.dd-node__note { font-size: var(--text-meta); line-height: 1.4; }
+.dd-node__steps { list-style: none; margin: 0.1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.dd-node__step { display: flex; justify-content: space-between; gap: 0.5rem; font-family: var(--font-mono); font-size: var(--text-eyebrow); color: var(--muted-foreground); }
+.dd-node__step-status { color: var(--muted-foreground); }
+
+/* The moving indicator: a hairline diagonal barber-pole. It MARCHES while live
+   (a `background-size`-tiled -45° gradient shifted one tile per cycle — seamless),
+   and HOLDS static when stalled, so "stopped" is legible against "moving". */
+.dd-node__pulse { height: 3px; margin-top: auto; background: color-mix(in srgb, var(--muted-foreground) 22%, transparent); }
+.dd-node--live .dd-node__pulse {
+  background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  background-image: linear-gradient(-45deg,
+    color-mix(in srgb, var(--foreground) 55%, transparent) 0 25%, transparent 25% 50%,
+    color-mix(in srgb, var(--foreground) 55%, transparent) 50% 75%, transparent 75% 100%);
+  background-size: 8px 8px;
+  animation: dd-node-march 0.7s linear infinite;
+}
+.dd-node--stalled .dd-node__pulse {
+  background-color: color-mix(in srgb, var(--warning) 22%, transparent);
+  background-image: linear-gradient(-45deg,
+    var(--warning) 0 25%, transparent 25% 50%,
+    var(--warning) 50% 75%, transparent 75% 100%);
+  background-size: 8px 8px;   /* deliberately NOT animated — a stalled node does not march */
+}
+
+/* --- Per-state frame + text ink. Text uses the AA `-text` ramps (never a raw
+   hue as text; LAN-268). Stalled and failed also wash the whole card so the
+   degrade is loud with the log well shut. --- */
+.dd-node--pending { color: var(--muted-foreground); }
+.dd-node--pending .dd-node__label { color: var(--foreground); }
+
+.dd-node--live { border-color: color-mix(in srgb, var(--foreground) 30%, var(--hairline)); }
+.dd-node--live::after { color: var(--tick-active); }
+.dd-node--live .dd-node__status { color: var(--foreground); }
+
+.dd-node--gate_waiting { border-color: color-mix(in srgb, var(--warning) 45%, var(--hairline)); background: color-mix(in srgb, var(--warning) 6%, var(--card)); }
+.dd-node--gate_waiting::after { color: var(--warning); }
+.dd-node--gate_waiting .dd-node__status { color: var(--warning-text); font-weight: 600; }
+
+.dd-node--done::after { color: color-mix(in srgb, var(--success) 60%, var(--tick)); }
+.dd-node--done .dd-node__status { color: var(--success-text); }
+
+.dd-node--stalled { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 10%, var(--card)); }
+.dd-node--stalled::after { color: var(--warning); }
+.dd-node--stalled .dd-node__status { color: var(--warning-text); font-weight: 600; }
+.dd-node--stalled .dd-node__note { color: var(--warning-text); }
+
+.dd-node--failed { border-color: var(--destructive); background: color-mix(in srgb, var(--destructive) 8%, var(--card)); }
+.dd-node--failed::after { color: var(--destructive); }
+.dd-node--failed .dd-node__status { color: var(--destructive-text); font-weight: 600; }
+.dd-node--failed .dd-node__note { color: var(--destructive-text); }
+
+/* --- The one honest recovery surface (Spec C · slice 13, #76) ---------------
+   A stalled/failed node resolves INLINE into a single surface: it spans the full
+   timeline width so the copy + actions have room, and the state wash it already
+   carries (warning / destructive) frames the surface — no second card. */
+.dd-node--recovering { min-height: 0; }
+@media (min-width: 768px) { .dd-node--recovering { grid-column: 1 / -1; } }
+
+.dd-recovery { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.15rem; }
+.dd-recovery__title { font-family: var(--font-display); font-weight: 600; font-size: var(--text-body); line-height: 1.2; }
+.dd-recovery__body { font-size: var(--text-meta); line-height: 1.45; color: var(--callout-body); max-width: 62ch; }
+/* The loud state inks its own title with the AA `-text` ramp (never a raw hue as
+   text; LAN-268), matching the node's status word. */
+.dd-node--stalled .dd-recovery__title { color: var(--warning-text); }
+.dd-node--failed .dd-recovery__title { color: var(--destructive-text); }
+
+.dd-recovery__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.15rem; }
+.dd-recovery__cost { font-size: var(--text-eyebrow); line-height: 1.4; color: var(--muted-foreground); }
+
+/* Buttons: square hairline (BRAND), no chartreuse — the single chartreuse CTA is
+   reserved for "Open Langfuse". The primary action is a neutral-strong fill (AA in
+   both themes: foreground on background); secondaries are hairline-bordered; the
+   log link is a quiet ghost. All three are legible from shape + label alone. */
+.dd-recovery__btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 0;
+  padding: 0.4rem 0.85rem;
+  font-size: var(--text-meta); font-weight: 600;
+  color: var(--foreground); background: var(--card);
+  text-decoration: none; cursor: pointer;
+}
+.dd-recovery__btn:hover { background: var(--accent); color: var(--accent-foreground); }
+.dd-recovery__btn--primary {
+  border-color: var(--foreground);
+  background: var(--foreground); color: var(--background);
+}
+.dd-recovery__btn--primary:hover { background: color-mix(in srgb, var(--foreground) 85%, transparent); color: var(--background); }
+.dd-recovery__btn--ghost { background: transparent; border-color: transparent; color: var(--muted-foreground); }
+.dd-recovery__btn--ghost:hover { background: var(--accent); color: var(--accent-foreground); }
+
+/* Reduced-motion: keep the state legible from colour + text, drop the march. The
+   live pulse falls back to a static barber-pole (still clearly "the active node").
+   */
+@keyframes dd-node-march { from { background-position: 0 0; } to { background-position: 8px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dd-node--live .dd-node__pulse { animation: none; }
+}
+
+/* --- The cost/cap gate node (Spec C · slice 12, #75). A distinct decision node in
+   the pipeline flow, full-width so the over-cap face can seat two anchored mono
+   numbers and the two honest actions side by side. Shares the timeline's square,
+   corner-ticked frame; per-face ink uses the AA `-text` ramps (never a raw hue as
+   text, LAN-268), so state reads from text + frame, not hue alone (WCAG AA). --- */
+.dd-gate {
+  position: relative;
+  display: flex; flex-direction: column; gap: 0.6rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0;               /* square — the corner tick IS the corner (BRAND) */
+  background: var(--card);
+  color: var(--foreground);
+}
+.dd-gate__head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.dd-gate__eyebrow {
+  font-family: var(--font-mono); font-size: var(--text-eyebrow);
+  letter-spacing: var(--tracking-eyebrow); text-transform: uppercase; color: var(--muted-foreground);
+}
+.dd-gate__state { font-family: var(--font-display); font-weight: 600; font-size: var(--text-body); color: var(--foreground); }
+
+/* Anchored numbers — measured total vs cap, side by side, mono. */
+.dd-gate__anchors { display: flex; align-items: flex-end; gap: 1.25rem; margin: 0; flex-wrap: wrap; }
+.dd-gate__anchor { display: flex; flex-direction: column; gap: 0.15rem; }
+.dd-gate__anchor-label { font-size: var(--text-eyebrow); text-transform: uppercase; letter-spacing: var(--tracking-eyebrow); color: var(--muted-foreground); }
+.dd-gate__anchor-value { font-size: 1.5rem; line-height: 1.1; font-weight: 600; color: var(--foreground); }
+.dd-gate__anchor-vs { font-size: var(--text-meta); color: var(--muted-foreground); padding-bottom: 0.35rem; }
+.dd-gate__over { font-size: var(--text-meta); color: var(--warning-text); font-weight: 600; }
+.dd-gate__notice { font-size: var(--text-meta); line-height: 1.5; color: var(--callout-body, var(--muted-foreground)); }
+.dd-gate__accepted { font-size: var(--text-meta); line-height: 1.5; color: var(--muted-foreground); }
+
+/* The two honest actions — laid out as equal-weight columns so neither choice is
+   visually starved (anti-confirmshaming). Proceed carries the primary fill only
+   because it is the confirm action; reduce is a real, bordered path beside it. */
+.dd-gate__actions { display: grid; gap: 1rem; margin-top: 0.25rem; }
+@media (min-width: 640px) { .dd-gate__actions { grid-template-columns: 1fr 1fr; align-items: start; } }
+.dd-gate__action { display: flex; flex-direction: column; gap: 0.4rem; }
+.dd-gate__action-note { font-size: var(--text-eyebrow); line-height: 1.5; color: var(--muted-foreground); }
+.dd-gate__field { display: flex; flex-direction: column; gap: 0.25rem; }
+.dd-gate__field-label { font-size: var(--text-eyebrow); text-transform: uppercase; letter-spacing: var(--tracking-eyebrow); color: var(--muted-foreground); }
+.dd-gate__input {
+  width: 100%; max-width: 12rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border); border-radius: 0;
+  background: var(--background); color: var(--foreground);
+}
+.dd-gate__input:focus-visible { outline: 2px solid var(--ring, var(--foreground)); outline-offset: 1px; }
+.dd-gate__btn {
+  align-self: flex-start;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border); border-radius: 0.375rem;
+  background: var(--card); color: var(--card-foreground, var(--foreground));
+  font-size: var(--text-meta); font-weight: 600; cursor: pointer;
+}
+.dd-gate__btn:hover { background: var(--accent); color: var(--accent-foreground); }
+.dd-gate__btn--primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.dd-gate__btn--primary:hover { background: var(--primary); color: var(--primary-foreground); filter: brightness(0.96); }
+
+/* Per-face frame + state ink. Over-cap is a caution (never an error — the portal
+   never hard-blocks), so it takes the warning ramp; within-cap the success ramp. */
+.dd-gate--over_cap { border-color: color-mix(in srgb, var(--warning) 45%, var(--hairline)); background: color-mix(in srgb, var(--warning) 6%, var(--card)); }
+.dd-gate--over_cap::after { color: var(--warning); }
+.dd-gate--over_cap .dd-gate__state { color: var(--warning-text); }
+.dd-gate--decision { border-color: color-mix(in srgb, var(--warning) 65%, var(--hairline)); }
+
+.dd-gate--awaiting_approval { border-color: color-mix(in srgb, var(--warning) 40%, var(--hairline)); background: color-mix(in srgb, var(--warning) 5%, var(--card)); }
+.dd-gate--awaiting_approval::after { color: var(--warning); }
+.dd-gate--awaiting_approval .dd-gate__state { color: var(--warning-text); }
+
+.dd-gate--auto_within_cap::after { color: color-mix(in srgb, var(--success) 60%, var(--tick)); }
+.dd-gate--auto_within_cap .dd-gate__state { color: var(--success-text); }
+
+/* end dd- component utilities */
